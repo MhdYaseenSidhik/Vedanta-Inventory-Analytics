@@ -82,27 +82,40 @@
   /* ---------- KPIs ---------- */
 
   function renderKpis(rows) {
-    var stock = 0, issued = 0, mats = {}, activeMonths = {};
+    /* An ACTIVE month is one in which something was actually issued.
+       Months present in the data but with zero consumption are the
+       non-moving / slow-moving signal, not denominator material: dividing
+       by them understates the run rate of exactly the materials NMI/SMI
+       is meant to catch. See issue #9. */
+    var stock = 0, issued = 0, mats = {}, monthsPresent = {}, activeMonths = {};
     rows.forEach(function (r) {
       stock += r.stock_qty;
       issued += r.consumption_qty;
       mats[r.material] = true;
-      if (r.month) activeMonths[r.month] = true;
+      if (r.month) {
+        monthsPresent[r.month] = true;
+        if (r.consumption_qty > 0) activeMonths[r.month] = true;
+      }
     });
-    var monthCount = Object.keys(activeMonths).length || 1;
+    var presentCount = Object.keys(monthsPresent).length;
+    var activeCount = Object.keys(activeMonths).length;
     var matCount = Object.keys(mats).length;
 
     $("kpi-stock").textContent = fmt(stock);
     $("kpi-issued").textContent = fmt(issued);
     $("kpi-materials").textContent = fmt(matCount);
-    $("kpi-avg").textContent = fmt(issued / monthCount);
+    /* No active month means no run rate exists - show the em dash rather
+       than a zero or a NaN, both of which read as a measured figure. */
+    $("kpi-avg").textContent = activeCount ? fmt(issued / activeCount) : "\u2014";
 
     $("kpi-stock-foot").textContent = "units on hand - " + fmtCompact(
       rows.reduce(function (a, r) { return a + r.stock_value; }, 0)) + " value";
-    $("kpi-issued-foot").textContent = "units consumed across " + monthCount +
-      (monthCount === 1 ? " month" : " months");
+    $("kpi-issued-foot").textContent = "units consumed across " + presentCount +
+      (presentCount === 1 ? " month" : " months");
     $("kpi-materials-foot").textContent = "distinct codes in view";
-    $("kpi-avg-foot").textContent = "units / active month";
+    $("kpi-avg-foot").textContent = activeCount
+      ? "units / active month - " + activeCount + " of " + presentCount + " months active"
+      : "no consumption in view";
   }
 
   /* ---------- chart ---------- */
