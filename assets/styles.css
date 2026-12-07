@@ -12,6 +12,18 @@
   --warn-bg: #fef3c7;
   --warn-line: #f59e0b;
   --warn-ink: #78350f;
+
+  /* v2: the chart series is its own token, not the UI accent. The accent
+     marks what you can click (links, focus, sort); a bar is data and must
+     not read as an action. Teal keeps them apart at a glance. */
+  --series-1: #0d9488;
+  --series-1-hover: #0f766e;
+
+  /* v2: low-stock warning, shared by the badge and the row marker */
+  --low-bg: #fff7ed;
+  --low-line: #ea580c;
+  --low-ink: #9a3412;
+
   --radius: 12px;
 }
 
@@ -196,8 +208,12 @@ select:focus, .search:focus {
 /* ---------- chart ---------- */
 .chart { width: 100%; overflow-x: auto; }
 .chart svg { display: block; width: 100%; height: auto; }
-.bar { fill: var(--accent); }
-.bar:hover { fill: #1d4ed8; }
+.bar { fill: var(--series-1); transition: fill 180ms ease-out; }
+.bar:hover { fill: var(--series-1-hover); }
+
+@media (prefers-reduced-motion: reduce) {
+  .bar { transition: none; }
+}
 .axis-line { stroke: var(--line); stroke-width: 1; }
 .tick-label { fill: var(--ink-soft); font-size: 11px; }
 .bar-label { fill: var(--ink); font-size: 10.5px; font-weight: 600; }
@@ -250,6 +266,23 @@ tbody tr:last-child td { border-bottom: 0; }
 .pill-vital { background: #fee2e2; color: #991b1b; }
 .pill-insurance { background: #ede9fe; color: #5b21b6; }
 .pill-desirable { background: #dcfce7; color: #166534; }
+
+/* ---------- v2: low stock ---------- */
+
+/* Sits next to the figure it qualifies, so the number and the judgement
+   about it are read together rather than in separate columns. */
+.pill-low {
+  background: var(--low-bg);
+  color: var(--low-ink);
+  border: 1px solid var(--low-line);
+  margin-left: 8px;
+  white-space: nowrap;
+}
+
+/* Colour is not the only carrier: the row keeps a left rule so the flag
+   survives greyscale printing and colour-vision deficiency. */
+tr.row-low td:first-child { box-shadow: inset 3px 0 0 var(--low-line); }
+tr.row-low td.num.stock-low { color: var(--low-ink); font-weight: 600; }
 
 .empty { text-align: center; color: var(--muted); padding: 26px; }
 .table-foot { color: var(--muted); font-size: 12px; margin: 10px 2px 0; }
