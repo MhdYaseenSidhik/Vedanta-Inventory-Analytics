@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Inventory Control Center</title>
+<link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-mark">IC</span>
+      <span class="brand-text">Inventory&nbsp;Control<br /><strong>Center</strong></span>
+    </div>
+    <nav class="nav">
+      <a class="nav-item is-active" href="#">Overview</a>
+      <a class="nav-item" href="#chart-card">Issued by month</a>
+      <a class="nav-item" href="#table-card">Material detail</a>
+    </nav>
+    <div class="sidebar-foot">
+      <div class="sample-chip">SAMPLE DATA</div>
+      <p class="sidebar-note">Synthetic figures. Not derived from the SAP extract.</p>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div id="sample-banner" class="banner" role="status">
+      <strong>SAMPLE DATA</strong>
+      <span id="banner-note">Synthetic, for dashboard wiring only &mdash; not for business decisions.</span>
+    </div>
+
+    <header class="page-head">
+      <div>
+        <h1>Inventory Control Center</h1>
+        <p class="subtitle">Stores &amp; spares &mdash; ZSPR / ZSPN &mdash; calendar year 2025</p>
+      </div>
+      <label class="filter">
+        <span class="filter-label">Plant</span>
+        <select id="plant-filter" aria-label="Filter by plant">
+          <option value="ALL">All plants</option>
+        </select>
+      </label>
+    </header>
+
+    <section class="kpis" id="kpis" aria-label="Key performance indicators">
+      <article class="kpi">
+        <p class="kpi-label">Total Stock</p>
+        <p class="kpi-value" id="kpi-stock">&mdash;</p>
+        <p class="kpi-foot" id="kpi-stock-foot">units on hand</p>
+      </article>
+      <article class="kpi">
+        <p class="kpi-label">Total Issued</p>
+        <p class="kpi-value" id="kpi-issued">&mdash;</p>
+        <p class="kpi-foot" id="kpi-issued-foot">units consumed</p>
+      </article>
+      <article class="kpi">
+        <p class="kpi-label">Materials Count</p>
+        <p class="kpi-value" id="kpi-materials">&mdash;</p>
+        <p class="kpi-foot" id="kpi-materials-foot">distinct codes</p>
+      </article>
+      <article class="kpi">
+        <p class="kpi-label">Avg Monthly Issue</p>
+        <p class="kpi-value" id="kpi-avg">&mdash;</p>
+        <p class="kpi-foot" id="kpi-avg-foot">units / active month</p>
+      </article>
+    </section>
+
+    <section class="card" id="chart-card">
+      <div class="card-head">
+        <h2>Issued quantity by month</h2>
+        <span class="card-sub" id="chart-sub">All plants</span>
+      </div>
+      <div id="chart" class="chart" role="img" aria-label="Bar chart of issued quantity by month"></div>
+    </section>
+
+    <section class="card" id="table-card">
+      <div class="card-head">
+        <h2>Material detail</h2>
+        <input id="search" class="search" type="search" placeholder="Search material, description, plant&hellip;" aria-label="Search table" />
+      </div>
+      <div class="table-wrap">
+        <table id="grid">
+          <thead>
+            <tr>
+              <th data-key="material" data-type="text">Material</th>
+              <th data-key="material_desc" data-type="text">Description</th>
+              <th data-key="plant" data-type="text">Plant</th>
+              <th data-key="material_type" data-type="text">Type</th>
+              <th data-key="month" data-type="text">Month</th>
+              <th data-key="consumption_qty" data-type="num" class="num">Issued</th>
+              <th data-key="stock_qty" data-type="num" class="num">Stock</th>
+              <th data-key="stock_value" data-type="num" class="num">Stock value</th>
+              <th data-key="criticality" data-type="text">Criticality</th>
+            </tr>
+          </thead>
+          <tbody id="grid-body"></tbody>
+        </table>
+      </div>
+      <p class="table-foot" id="row-count"></p>
+    </section>
+
+    <p id="error" class="error" hidden></p>
+  </main>
+</div>
+<script src="assets/app.js"></script>
+</body>
+</html>
