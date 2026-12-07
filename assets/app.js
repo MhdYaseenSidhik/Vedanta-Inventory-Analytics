@@ -8,6 +8,11 @@
   var MONTH_LABELS = ["Jan","Feb","Mar","Apr","May","Jun",
                       "Jul","Aug","Sep","Oct","Nov","Dec"];
 
+  /* v2: a row is flagged "Low stock" strictly below this many units.
+     Named here so the badge, its tooltip and the footer count can never
+     disagree about where the line is. */
+  var LOW_STOCK_QTY = 50;
+
   var allRows = [];
   var sort = { key: "material", dir: 1 };
 
@@ -187,14 +192,22 @@
     } else {
       body.innerHTML = sorted.map(function (r) {
         var crit = String(r.criticality).toLowerCase();
-        return "<tr>" +
+        /* v2: strictly below the threshold - a row sitting exactly on
+           LOW_STOCK_QTY is at the limit, not under it, so it is not flagged. */
+        var low = num(r.stock_qty) < LOW_STOCK_QTY;
+        var badge = low
+          ? ' <span class="pill pill-low" title="Stock below ' +
+            LOW_STOCK_QTY + ' units">Low stock</span>'
+          : "";
+        return '<tr' + (low ? ' class="row-low"' : "") + ">" +
           "<td>" + esc(r.material) + "</td>" +
           "<td>" + esc(r.material_desc) + "</td>" +
           "<td>" + esc(r.plant) + "</td>" +
           "<td>" + esc(r.material_type) + "</td>" +
           "<td>" + esc(r.month) + "</td>" +
           '<td class="num">' + fmt(r.consumption_qty) + "</td>" +
-          '<td class="num">' + fmt(r.stock_qty) + "</td>" +
+          '<td class="num' + (low ? " stock-low" : "") + '">' +
+            fmt(r.stock_qty) + badge + "</td>" +
           '<td class="num">' + fmt(r.stock_value) + "</td>" +
           '<td><span class="pill pill-' + esc(crit) + '">' + esc(r.criticality) + "</span></td>" +
           "</tr>";
@@ -208,8 +221,15 @@
       }
     });
 
+    /* v2: count the flags from the same predicate the badge uses, so the
+       footer can never claim a number the rows do not show. */
+    var lowCount = sorted.filter(function (r) {
+      return num(r.stock_qty) < LOW_STOCK_QTY;
+    }).length;
+
     $("row-count").textContent = "Showing " + sorted.length + " of " + allRows.length +
-      " rows - SAMPLE data";
+      " rows - SAMPLE data" +
+      (lowCount ? " - " + lowCount + " below " + LOW_STOCK_QTY + " units" : "");
   }
 
   /* ---------- orchestration ---------- */
